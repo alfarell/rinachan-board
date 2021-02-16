@@ -1,0 +1,122 @@
+/* .pixelContainer {
+  display: flex;
+  flex-direction: column;
+  max-width: 1000px;
+  max-height: 1000px;
+  width: min-content;
+  height: min-content;
+  margin: auto;
+}
+
+.topPixelContainer {
+  display: flex;
+  justify-content: space-between;
+}
+
+.leftPixel,
+.rightPixel,
+.bottomPixel {
+  display: grid;
+  justify-content: center;
+}
+
+.leftPixel {
+  grid-template-columns: repeat(6, 1fr);
+}
+
+.rightPixel {
+  grid-template-columns: repeat(6, 1fr);
+}
+
+.centerLine {
+  display: grid;
+  grid-template-columns: repeat(20, 1fr);
+}
+
+.bottomPixelContainer {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.bottomPixel {
+  grid-template-columns: repeat(10, 1fr);
+  flex-wrap: wrap;
+} */
+
+.pixelContainer {
+  display: grid;
+  grid-template-columns: repeat(20, 1fr);
+  width: 100%;
+  height: min-content;
+}
+
+.pixel {
+  font-size: 1vw;
+  margin: 1px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(126, 126, 126, 0.7);
+  background-color: transparent;
+  transition: 0.25s;
+  animation: pixelScale 0.2s linear;
+  -webkit-animation: pixelScale 0.2s linear;
+  -webkit-touch-callout: none; /* iOS Safari */
+  -webkit-user-select: none; /* Safari */
+  -khtml-user-select: none; /* Konqueror HTML */
+  -moz-user-select: none; /* Old versions of Firefox */
+  -ms-user-select: none; /* Internet Explorer/Edge */
+  user-select: none;
+}
+
+.pixel::before {
+  content: '';
+  padding-bottom: 100%;
+  display: inline-block;
+  vertical-align: top;
+}
+
+.activePixel {
+  animation: activeScale 0.2s linear;
+  -webkit-animation: activeScale 0.2s linear;
+  background-color: var(--pink);
+  color: #fff;
+}
+
+.inactivePixel {
+  background-color: #e9f5ff;
+}
+
+@keyframes pixelScale {
+  50% {
+    transform: scale(0.9);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@-webkit-keyframes pixelScale {
+  50% {
+    transform: scale(0.9);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes activeScale {
+  50% {
+    transform: scale(0.9);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@-webkit-keyframes activeScale {
+  50% {
+    transform: scale(0.9);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
