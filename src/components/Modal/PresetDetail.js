@@ -1,9 +1,10 @@
 import React, { useRef, useState } from 'react'
-import { Button, Card, Checkbox, Col, Descriptions, Dropdown, Menu, Modal, Popover, Row, Space } from 'antd'
+import { Button, Card, Descriptions, Dropdown, Menu, Modal, Space } from 'antd'
 import { Pixels, PixelSetting } from '..'
 import { CopyOutlined, DownloadOutlined, LoadingOutlined, SettingOutlined } from '@ant-design/icons'
 import { toJpeg, toPng, toSvg } from 'html-to-image'
 import { appColors } from '../../utils'
+import { logEvent } from '../../services/analytics'
 
 const imageSizes = ['860', '1280', '1920']
 const pixelSettings = [
@@ -36,18 +37,12 @@ const PresetDetail = ({ showDetail, onShowDetail, presetData }) => {
       try {
         let pixelElement = pixelRef.current
         pixelElement.style.width = size + 'px'
-        // pixelElement.style.backgroundColor = 'transparent'
 
         const options = { pixelRatio: 1 }
 
         let pixelConverted
         if (format === 'jpeg') pixelConverted = await toJpeg(pixelElement, options)
-        else if (format === 'png') pixelConverted = await toPng(pixelElement, {
-          ...options,
-          // backgroundColor: 'transparent',
-          // style: { backgroundColor: 'transparent' },
-
-        })
+        else if (format === 'png') pixelConverted = await toPng(pixelElement, options)
         else if (format === 'svg') pixelConverted = await toSvg(pixelElement, options)
 
         pixelElement.style.width = ''
@@ -60,6 +55,8 @@ const PresetDetail = ({ showDetail, onShowDetail, presetData }) => {
         document.body.appendChild(a)
         a.click()
         document.body.removeChild(a)
+
+        logEvent('download_preset_image', { format, size })
       } catch (err) {
         console.log(err)
       } finally {

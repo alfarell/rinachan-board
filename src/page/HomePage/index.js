@@ -1,9 +1,10 @@
 import React, { useContext, useEffect, useState } from 'react'
 import { Pixels, PixelSetting } from '../../components'
 import { PixelContext } from '../../context/PixelContext'
-import { AlignLeftOutlined, CheckOutlined, ClearOutlined, EditOutlined, SaveOutlined, SettingOutlined } from '@ant-design/icons'
+import { AlignLeftOutlined, ClearOutlined, EditOutlined, SaveOutlined, SettingOutlined } from '@ant-design/icons'
 import styles from './HomePage.module.css'
-import { Alert, Button, Checkbox, Dropdown, Input, Menu, message, Modal, Popover } from 'antd'
+import { Alert, Button, Dropdown, Input, Menu, message, Modal } from 'antd'
+import { logEvent, trackPage } from '../../services/analytics'
 
 const pixelSettings = [
   {
@@ -41,6 +42,10 @@ const HomePage = ({ location }) => {
   const [presetName, setPresetName] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+
+  useEffect(() => {
+    trackPage('Home Page')
+  }, [])
 
   useEffect(() => {
     const { state } = location
@@ -98,9 +103,17 @@ const HomePage = ({ location }) => {
       setPresetName('')
 
       message.success('Preset Saved')
+
+      logEvent('success_add_preset', {
+        presetName: res.presetName,
+        fullSizeMode: res.fullSizeMode,
+        presetLength: res.presetLength
+      })
     } catch (err) {
       console.log(err)
       setError(err)
+
+      logEvent('failed_add_preset', { error: err.message })
     } finally {
       setLoading(false)
     }
@@ -109,31 +122,6 @@ const HomePage = ({ location }) => {
   useState(() => {
     setActiveSetting(['show-number', 'show-background'])
   }, [])
-
-  const checkBoxGroup = (
-    <Checkbox.Group
-      style={{ display: 'flex', flexDirection: 'column' }}
-      options={[
-        {
-          label: 'Show number',
-          value: 'show-number',
-          style: { whiteSpace: 'nowrap' }
-        },
-        {
-          label: 'Show background',
-          value: 'show-background',
-          style: { whiteSpace: 'nowrap' }
-        },
-        {
-          label: 'Full size mode',
-          value: 'fullsize-mode',
-          style: { whiteSpace: 'nowrap' }
-        }
-      ]}
-      value={activeSetting}
-      onChange={e => setActiveSetting(e)}
-    />
-  )
 
   return (
     <>

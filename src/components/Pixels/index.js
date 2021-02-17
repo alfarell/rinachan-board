@@ -32,9 +32,6 @@ const templatePixelNumber = [
   0, 1, 2, 3, 4, 5, 6, 7, 8, 9
 ]
 
-// const numTemplateMode = 154
-
-// const maxPixels = 260
 const maxRow = 13
 const maxColumn = 20
 
