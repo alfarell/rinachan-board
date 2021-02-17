@@ -4,7 +4,7 @@ import { PixelContext } from '../../context/PixelContext'
 import { AlignLeftOutlined, CheckOutlined, ClearOutlined, EditOutlined, SaveOutlined, SettingOutlined } from '@ant-design/icons'
 import styles from './HomePage.module.css'
 import { Alert, Button, Checkbox, Dropdown, Input, Menu, message, Modal, Popover } from 'antd'
-import { trackPage } from '../../services/analytics'
+import { logEvent, trackPage } from '../../services/analytics'
 
 const pixelSettings = [
   {
@@ -103,9 +103,17 @@ const HomePage = ({ location }) => {
       setPresetName('')
 
       message.success('Preset Saved')
+
+      logEvent('success_add_preset', {
+        presetName: res.presetName,
+        fullSizeMode: res.fullSizeMode,
+        presetLength: res.presetLength
+      })
     } catch (err) {
       console.log(err)
       setError(err)
+
+      logEvent('failed_add_preset', { error: err.message })
     } finally {
       setLoading(false)
     }

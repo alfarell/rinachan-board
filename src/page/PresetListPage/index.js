@@ -21,7 +21,7 @@ import {
 } from '@ant-design/icons'
 import { appColors } from '../../utils'
 import { PresetList } from '../../components'
-import { trackPage } from '../../services/analytics'
+import { logEvent, trackPage } from '../../services/analytics'
 
 const PresetListPage = () => {
   const {
@@ -68,6 +68,8 @@ const PresetListPage = () => {
     const fileReader = new FileReader()
     fileReader.onload = onReaderLoad
     fileReader.readAsText(file)
+
+    logEvent('import_preset')
 
     return false
   }

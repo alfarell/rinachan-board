@@ -2,6 +2,7 @@ import React, { createContext, useCallback, useEffect, useState } from 'react'
 import lodash from 'lodash'
 import { v4 as uuidv4 } from 'uuid'
 import { usePixelTool } from '../../hooks'
+import { logEvent } from '../../services/analytics'
 
 export const PixelContext = createContext()
 
@@ -72,16 +73,25 @@ const PixelProvider = ({ children }) => {
     const newPresets = savedPresets
     newPreset[presetIndex] = newPreset
     setSavedPresets(newPresets)
+
+    logEvent('edit_preset', {
+      presetName: newPreset.presetName,
+      fullSizeMode: newPreset.fullSizeMode,
+      presetLength: newPreset.presetLength
+    })
   }
 
   const deletePreset = presetId => {
     setSavedPresets(presets => presets.filter(({ id }) => id !== presetId))
 
+    logEvent('delete_preset')
     return 'deleted'
   }
 
   const deleteAllPreset = () => {
     setSavedPresets([])
+
+    logEvent('delete_all_preset')
   }
 
   return (

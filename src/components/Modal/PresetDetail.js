@@ -4,6 +4,7 @@ import { Pixels, PixelSetting } from '..'
 import { CopyOutlined, DownloadOutlined, LoadingOutlined, SettingOutlined } from '@ant-design/icons'
 import { toJpeg, toPng, toSvg } from 'html-to-image'
 import { appColors } from '../../utils'
+import { logEvent } from '../../services/analytics'
 
 const imageSizes = ['860', '1280', '1920']
 const pixelSettings = [
@@ -60,6 +61,8 @@ const PresetDetail = ({ showDetail, onShowDetail, presetData }) => {
         document.body.appendChild(a)
         a.click()
         document.body.removeChild(a)
+
+        logEvent('download_preset_image', { format, size })
       } catch (err) {
         console.log(err)
       } finally {
