@@ -111,6 +111,7 @@ const PresetListPage = () => {
                   type='link'
                   danger
                   icon={<DeleteOutlined />}
+                  disabled={!savedPresets.length}
                   onClick={handleDeleteAllPreset}
                 >
                   Delete All
