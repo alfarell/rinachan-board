@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react'
+import React from 'react'
 import { appColors } from '../../utils'
 import styles from './Pixels.module.css'
 
@@ -16,10 +16,6 @@ const FreeModePixels = ({
   showBackgroundColor
 }) => {
   const inactiveBgColor = showBackgroundColor ? 'aliceblue' : 'transparent'
-  const pixelRef = useRef()
-  const pixelCallBack = useCallback((e) => {
-
-  })
 
   const RenderPixel = ({ data }) => {
     return data.map((num, i) => {
@@ -28,7 +24,6 @@ const FreeModePixels = ({
       return (
         <div
           key={i}
-          ref={pixelCallBack}
           className={styles.pixel}
           style={{
             background: activePixel ? appColors.pink : inactiveBgColor,
@@ -46,7 +41,6 @@ const FreeModePixels = ({
   }
 
   return (
-    // <div className={styles.overlay}>
     <div className={styles.pixelContainer}>
       <div className={styles.topPixelContainer}>
         <div className={styles.leftPixel}>
@@ -68,7 +62,6 @@ const FreeModePixels = ({
         </div>
       </div>
     </div>
-    // </div>
   )
 }
 

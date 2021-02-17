@@ -37,18 +37,12 @@ const PresetDetail = ({ showDetail, onShowDetail, presetData }) => {
       try {
         let pixelElement = pixelRef.current
         pixelElement.style.width = size + 'px'
-        // pixelElement.style.backgroundColor = 'transparent'
 
         const options = { pixelRatio: 1 }
 
         let pixelConverted
         if (format === 'jpeg') pixelConverted = await toJpeg(pixelElement, options)
-        else if (format === 'png') pixelConverted = await toPng(pixelElement, {
-          ...options,
-          // backgroundColor: 'transparent',
-          // style: { backgroundColor: 'transparent' },
-
-        })
+        else if (format === 'png') pixelConverted = await toPng(pixelElement, options)
         else if (format === 'svg') pixelConverted = await toSvg(pixelElement, options)
 
         pixelElement.style.width = ''
