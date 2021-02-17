@@ -1,4 +1,4 @@
-import React, { useContext } from 'react'
+import React, { useContext, useEffect } from 'react'
 import {
   Button,
   Card,
@@ -21,6 +21,7 @@ import {
 } from '@ant-design/icons'
 import { appColors } from '../../utils'
 import { PresetList } from '../../components'
+import { trackPage } from '../../services/analytics'
 
 const PresetListPage = () => {
   const {
@@ -28,6 +29,9 @@ const PresetListPage = () => {
     deleteAllPreset
   } = useContext(PixelContext)
 
+  useEffect(() => {
+    trackPage('Preset List Page')
+  }, [])
 
   const handleDeleteAllPreset = () => Modal.confirm({
     title: 'Delete',

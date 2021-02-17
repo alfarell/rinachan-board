@@ -4,6 +4,7 @@ import { PixelContext } from '../../context/PixelContext'
 import { AlignLeftOutlined, CheckOutlined, ClearOutlined, EditOutlined, SaveOutlined, SettingOutlined } from '@ant-design/icons'
 import styles from './HomePage.module.css'
 import { Alert, Button, Checkbox, Dropdown, Input, Menu, message, Modal, Popover } from 'antd'
+import { trackPage } from '../../services/analytics'
 
 const pixelSettings = [
   {
@@ -41,6 +42,10 @@ const HomePage = ({ location }) => {
   const [presetName, setPresetName] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+
+  useEffect(() => {
+    trackPage('Home Page')
+  }, [])
 
   useEffect(() => {
     const { state } = location
