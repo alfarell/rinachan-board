@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react'
-import { Button, Card, Checkbox, Col, Descriptions, Dropdown, Menu, Modal, Popover, Row, Space } from 'antd'
+import { Button, Card, Descriptions, Dropdown, Menu, Modal, Space } from 'antd'
 import { Pixels, PixelSetting } from '..'
 import { CopyOutlined, DownloadOutlined, LoadingOutlined, SettingOutlined } from '@ant-design/icons'
 import { toJpeg, toPng, toSvg } from 'html-to-image'
