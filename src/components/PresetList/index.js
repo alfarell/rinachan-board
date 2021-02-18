@@ -103,7 +103,7 @@ const PresetList = () => {
       ) : (
           <Empty
             image={Empty.PRESENTED_IMAGE_SIMPLE}
-            description='No preset saved'
+            description='No saved preset'
           >
             <Button type='primary' onClick={() => history.push('/')}>Create now</Button>
           </Empty>
