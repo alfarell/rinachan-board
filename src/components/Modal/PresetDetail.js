@@ -119,8 +119,9 @@ const PresetDetail = ({ showDetail, onShowDetail, presetData }) => {
                 overlay={(
                   <Menu>
                     <Menu.SubMenu title='JPEG'>
-                      {imageSizes.map(size => (
+                      {imageSizes.map((size, i) => (
                         <Menu.Item
+                          key={i}
                           disabled={downloading}
                           onClick={() => handleDownloadPixel('jpeg', size)}
                         >
@@ -129,8 +130,9 @@ const PresetDetail = ({ showDetail, onShowDetail, presetData }) => {
                       ))}
                     </Menu.SubMenu>
                     <Menu.SubMenu title='PNG'>
-                      {imageSizes.map(size => (
+                      {imageSizes.map((size, i) => (
                         <Menu.Item
+                          key={i}
                           disabled={downloading}
                           onClick={() => handleDownloadPixel('png', size)}
                         >

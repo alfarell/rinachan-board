@@ -11,12 +11,17 @@ const PixelProvider = ({ children }) => {
   const {
     result,
     setResult,
+    setActiveSetting
   } = pixelTool
   const [savedPresets, setSavedPresets] = useState(() => {
     const savedPreset = localStorage.getItem('saved-presets')
 
     return savedPreset ? JSON.parse(savedPreset) : []
   })
+
+  useState(() => {
+    setActiveSetting(['show-number', 'show-background'])
+  }, [])
 
   useEffect(() => {
     localStorage.setItem('saved-presets', JSON.stringify(savedPresets))
@@ -28,6 +33,36 @@ const PixelProvider = ({ children }) => {
     if (check) setResult(val => val.filter(item => item !== num))
     else setResult(val => [...val, num].sort((x, y) => x - y))
   }
+
+  const checkPreset = useCallback(async inPreset => {
+    let checkPreset
+
+    checkPreset = await lodash.find(savedPresets, inPreset)
+    if (checkPreset) return {
+      message: 'Preset with current configuration is already exist',
+      code: 'configuration'
+    }
+
+    checkPreset = await lodash.find(savedPresets, (preset) => {
+      const savedPixel = preset.pixelNumbers.sort((x, y) => x - y).join(',')
+      const newPixel = inPreset.pixelNumbers.sort((x, y) => x - y).join(',')
+
+      return savedPixel === newPixel
+    })
+    if (checkPreset) return {
+      message: `Preset with current pixel numbers is already exist, preset name "${checkPreset.presetName}"`,
+      code: 'pixel',
+    }
+
+    checkPreset = await lodash.find(savedPresets, (item) => item.presetName === inPreset.presetName)
+    if (checkPreset) return {
+      message: `Preset with name "${checkPreset.presetName}" already exist`,
+      code: 'name',
+      preset: inPreset
+    }
+
+    return inPreset
+  }, [savedPresets])
 
   const addPreset = async (presetName, mode) => {
     if (!presetName) throw Error('Please fill the preset name')
@@ -41,21 +76,14 @@ const PixelProvider = ({ children }) => {
     }
 
     if (savedPresets) {
-      let checkPreset
+      const check = await checkPreset(newPreset)
 
-      checkPreset = await lodash.find(savedPresets, newPreset)
-      if (checkPreset) throw Error(`Preset with current configuration is already exist`)
-
-      checkPreset = await lodash.find(savedPresets, (preset) => {
-        const savedPixel = preset.pixelNumbers.sort((x, y) => x - y).join(',')
-        const newPixel = newPreset.pixelNumbers.sort((x, y) => x - y).join(',')
-
-        return savedPixel === newPixel
-      })
-      if (checkPreset) throw Error(`Preset with current pixel numbers is already exist, preset name "${checkPreset.presetName}"`)
-
-      checkPreset = await lodash.find(savedPresets, (preset) => preset.presetName === newPreset.presetName)
-      if (checkPreset) throw Error(`Preset with name "${checkPreset.presetName}" already exist`)
+      if (check && check.message) {
+        const error = new Error()
+        error.message = check.message
+        error.code = check.code
+        throw error
+      }
 
       setSavedPresets([...savedPresets, newPreset])
       return newPreset
@@ -100,6 +128,7 @@ const PixelProvider = ({ children }) => {
       savedPresets,
       setSavedPresets,
       selectPixel,
+      checkPreset,
       addPreset,
       loadPreset,
       editPreset,

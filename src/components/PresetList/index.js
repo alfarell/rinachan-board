@@ -47,7 +47,7 @@ const PresetList = () => {
             const { id, presetName, pixelNumbers, fullSizeMode } = preset
 
             return (
-              <Col xs={24} sm={12}>
+              <Col xs={24} sm={12} key={id}>
                 <Card
                   key={id}
                   style={{ marginTop: 16 }}
