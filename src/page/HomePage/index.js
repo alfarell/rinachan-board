@@ -207,7 +207,7 @@ const HomePage = ({ location }) => {
         zIndex='99'
         onCancel={() => setShowPreview(false)}
         footer={[
-          <Button type='primary' onClick={() => setShowActionPixel(true)}>
+          <Button key={0} type='primary' onClick={() => setShowActionPixel(true)}>
             Save Preset
           </Button>
         ]}

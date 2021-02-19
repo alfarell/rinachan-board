@@ -1,4 +1,4 @@
-import React, { useContext, useEffect } from 'react'
+import React, { useCallback, useContext, useEffect, useState } from 'react'
 import {
   Button,
   Card,
@@ -9,6 +9,7 @@ import {
   Modal,
   Row,
   Space,
+  Spin,
   Upload
 } from 'antd'
 import { PixelContext } from '../../context/PixelContext'
@@ -20,14 +21,19 @@ import {
   MoreOutlined,
 } from '@ant-design/icons'
 import { appColors } from '../../utils'
-import { PresetList } from '../../components'
+import { PresetList, PreviewExportPreset } from '../../components'
 import { logEvent, trackPage } from '../../services/analytics'
 
 const PresetListPage = () => {
   const {
+    checkPreset,
     savedPresets,
+    setSavedPresets,
     deleteAllPreset
   } = useContext(PixelContext)
+  const [showExportInfo, setShowExportInfo] = useState(false)
+  const [exportData, setExportData] = useState({})
+  const [loading, setLoading] = useState(false)
 
   useEffect(() => {
     trackPage('Preset List Page')
@@ -43,26 +49,43 @@ const PresetListPage = () => {
     onOk: deleteAllPreset
   })
 
-  const beforeUpload = file => {
+  const findPresetProperty = data => {
+    return (
+      !data.hasOwnProperty('id') ||
+      !data.hasOwnProperty('presetName') ||
+      !data.hasOwnProperty('pixelNumbers') ||
+      !data.hasOwnProperty('presetLength') ||
+      !data.hasOwnProperty('fullSizeMode')
+    )
+  }
+
+  const beforeUpload = useCallback(file => {
     if (file.type !== 'application/json') {
       message.error('You can only upload JSON file!')
       return false
     }
 
-    const onReaderLoad = e => {
+    const onReaderLoad = async e => {
       const parseJsonResult = JSON.parse(e.target.result)
-
-      const checkData = parseJsonResult.find(data => {
-        return (
-          !data.hasOwnProperty('presetName') ||
-          !data.hasOwnProperty('pixelNumbers') ||
-          !data.hasOwnProperty('presetLength')
-        )
-      })
+      const checkData = parseJsonResult.find(findPresetProperty)
 
       if (!parseJsonResult.length || checkData) return message.error('Invalid data')
 
-      console.log(parseJsonResult)
+      setLoading(true)
+      setShowExportInfo(true)
+
+      const check = await Promise.all(parseJsonResult.map((item) => {
+        return checkPreset(item)
+      }))
+      const data = {
+        presets: check.filter(item => item && !item.code),
+        warning: check.filter(item => item && item.code === 'name'),
+        error: check.filter(item => item && (item.code === 'pixel' || item.code === 'configuration'))
+      }
+
+      console.log(data)
+      setExportData(data)
+      setLoading(false)
     }
 
     const fileReader = new FileReader()
@@ -72,6 +95,47 @@ const PresetListPage = () => {
     logEvent('import_preset')
 
     return false
+  }, [checkPreset])
+
+  const handleImportPreset = async () => {
+    const presets = exportData
+
+    setLoading(true)
+    if (presets?.warning?.length) {
+      presets.warning = await new Promise((resolve, reject) => {
+        const res = presets.warning.map(item => {
+          const findSameName = savedPresets.filter(saved => saved.presetName.includes(item.preset.presetName))
+          console.log(findSameName)
+          item.preset.presetName = `${item.preset.presetName} (${findSameName.length})`
+          return item.preset
+        })
+
+        if (res) return resolve(res)
+        else return reject('error')
+      })
+    }
+
+    const importPreset = [...presets.presets, ...presets.warning]
+
+    setSavedPresets([...savedPresets, ...presets.presets, ...presets.warning])
+    setShowExportInfo(false)
+    setLoading(false)
+    setExportData({})
+    message.success(`Success import ${importPreset.length} presets`)
+  }
+
+  const handleExportPreset = () => {
+    const encodedPreset = encodeURIComponent(JSON.stringify(savedPresets, null, 2))
+    const a = document.createElement('a')
+    a.style.display = 'none'
+    a.href = `data:application/json;charset=utf-8,${encodedPreset}`
+    a.download = `rinachan-board-preset-backup.json`
+
+    document.body.appendChild(a)
+    a.click()
+    document.body.removeChild(a)
+
+    logEvent('export_preset')
   }
 
   return (
@@ -98,12 +162,7 @@ const PresetListPage = () => {
                   disabled={!savedPresets.length}
                   style={{ color: savedPresets.length ? appColors.green : '' }}
                   icon={<ExportOutlined />}
-                  href={`
-                    data:application/json;
-                    charset=utf-8,
-                    ${encodeURIComponent(JSON.stringify(savedPresets, null, 2))
-                    }`}
-                  download='rinachan-board-preset-backup.json'
+                  onClick={handleExportPreset}
                 >
                   Export Preset
                 </Button>
@@ -143,6 +202,26 @@ const PresetListPage = () => {
       >
         <PresetList />
       </Card>
+
+      <Modal
+        title='Import Preset'
+        visible={showExportInfo}
+        width={900}
+        okText='Import'
+        onOk={handleImportPreset}
+        onCancel={() => setShowExportInfo(false)}
+      >
+        {loading ? (
+          <Spin />
+        ) : (
+            <PreviewExportPreset
+              presetsData={exportData?.presets}
+              warningData={exportData?.warning}
+              errorData={exportData?.error}
+              onRemove={setExportData}
+            />
+          )}
+      </Modal>
     </div>
   )
 }
