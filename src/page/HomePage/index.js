@@ -119,10 +119,6 @@ const HomePage = ({ location }) => {
     }
   }
 
-  useState(() => {
-    setActiveSetting(['show-number', 'show-background'])
-  }, [])
-
   return (
     <>
       <div style={{

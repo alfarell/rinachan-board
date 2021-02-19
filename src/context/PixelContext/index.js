@@ -11,12 +11,17 @@ const PixelProvider = ({ children }) => {
   const {
     result,
     setResult,
+    setActiveSetting
   } = pixelTool
   const [savedPresets, setSavedPresets] = useState(() => {
     const savedPreset = localStorage.getItem('saved-presets')
 
     return savedPreset ? JSON.parse(savedPreset) : []
   })
+
+  useState(() => {
+    setActiveSetting(['show-number', 'show-background'])
+  }, [])
 
   useEffect(() => {
     localStorage.setItem('saved-presets', JSON.stringify(savedPresets))
