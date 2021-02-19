@@ -48,7 +48,7 @@ const PreviewExportPreset = ({ presetsData, warningData, errorData, onRemove }) 
     <Collapse defaultActiveKey={!!presetsData?.length && ['1']}>
       <Collapse.Panel
         key='1'
-        header={`No duplicate preset: ${presetsData?.length}`}
+        header={`Able to import: ${presetsData?.length}`}
         collapsible={presetsData?.length ? 'header' : 'disabled'}
       >
         {!!presetsData?.length && (
