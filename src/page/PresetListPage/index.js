@@ -83,7 +83,6 @@ const PresetListPage = () => {
         error: check.filter(item => item && (item.code === 'pixel' || item.code === 'configuration'))
       }
 
-      console.log(data)
       setExportData(data)
       setLoading(false)
     }
