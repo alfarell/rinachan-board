@@ -1,6 +1,7 @@
 {
   "short_name": "Rina-chan Board",
   "name": "Rina-chan Board",
+  "description": "Create rina-chan board face >_<",
   "icons": [
     {
       "src": "logo512.png",
