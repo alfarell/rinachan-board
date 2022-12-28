@@ -1,0 +1,11 @@
+.noPadding {
+  padding: 0;
+  margin: 0;
+}
+
+.textMessage {
+  margin: 0;
+  padding: 0;
+  color: var(--pink);
+  font-weight: bold;
+}

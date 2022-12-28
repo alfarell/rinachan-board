@@ -1,180 +1,185 @@
-import React, { useRef, useState } from 'react'
-import { Button, Card, Descriptions, Dropdown, Menu, Modal, Space } from 'antd'
-import { Pixels, PixelSetting } from '..'
-import { CopyOutlined, DownloadOutlined, LoadingOutlined, SettingOutlined } from '@ant-design/icons'
-import { toJpeg, toPng, toSvg } from 'html-to-image'
-import { appColors } from '../../utils'
-import { logEvent } from '../../services/analytics'
+import React, { useContext, useRef, useState } from "react";
+import { Button, Card, Descriptions, Dropdown, Modal, Space } from "antd";
+import { Pixels, PixelSetting } from "..";
+import {
+  DownloadOutlined,
+  LoadingOutlined,
+  SettingOutlined,
+} from "@ant-design/icons";
+// import { toJpeg, toPng, toSvg } from "html-to-image";
+import { appColors, generateImagePixel } from "../../utils";
+import { logEvent } from "../../services/firebase/analytics";
+import { PixelContext } from "../../context/PixelContext";
 
-const imageSizes = ['860', '1280', '1920']
-const pixelSettings = [
-  {
-    label: 'Show number',
-    value: 'show-number',
-  },
-  {
-    label: 'Show background',
-    value: 'show-background',
-  },
-  {
-    label: 'Show pixel origin',
-    value: 'show-pixel-origin',
-  }
-]
+const imageSizes = ["860", "1280", "1920"];
 
 const PresetDetail = ({ showDetail, onShowDetail, presetData }) => {
-  const pixelRef = useRef()
-  const containerRef = useRef()
-  const [editPreset, setEditPreset] = useState(false)
-  const [checkedList, setCheckedList] = useState(['show-background'])
-  const [showSetting, setShowSetting] = useState(false)
-  const [downloading, setDownloading] = useState(false)
+  const { pixelTool } = useContext(PixelContext);
+  const {
+    settings: { state: settingState },
+  } = pixelTool;
+  const pixelRef = useRef();
+  const containerRef = useRef();
+  const [showSetting, setShowSetting] = useState(false);
+  const [downloading, setDownloading] = useState(false);
 
   const handleDownloadPixel = async (format, size) => {
-    if (pixelRef) {
-      setDownloading(true)
+    if (!pixelRef?.current) return;
 
-      try {
-        let pixelElement = pixelRef.current
-        pixelElement.style.width = size + 'px'
+    setDownloading(true);
 
-        const options = { pixelRatio: 1 }
+    try {
+      const pixelElement = pixelRef.current;
 
-        let pixelConverted
-        if (format === 'jpeg') pixelConverted = await toJpeg(pixelElement, options)
-        else if (format === 'png') pixelConverted = await toPng(pixelElement, options)
-        else if (format === 'svg') pixelConverted = await toSvg(pixelElement, options)
+      const pixelImage = await generateImagePixel(pixelElement, {
+        format,
+        size,
+      });
 
-        pixelElement.style.width = ''
+      const a = document.createElement("a");
+      a.style.display = "none";
+      a.href = pixelImage;
+      a.download = `${presetData.presetName}.${format}`;
 
-        const a = document.createElement('a')
-        a.style.display = 'none'
-        a.href = pixelConverted
-        a.download = `${presetData.presetName}.${format}`
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
 
-        document.body.appendChild(a)
-        a.click()
-        document.body.removeChild(a)
-
-        logEvent('download_preset_image', { format, size })
-      } catch (err) {
-        console.log(err)
-      } finally {
-        setDownloading(false)
-      }
+      logEvent("download_preset_image", { format, size });
+    } catch (err) {
+      console.log(err);
+    } finally {
+      setDownloading(false);
     }
-  }
+  };
 
   return (
     <Modal
-      visible={showDetail}
-      title='Preset Detail'
+      open={showDetail}
+      title="Preset Detail"
       style={{ top: 20 }}
       width={900}
       footer={null}
       onCancel={() => onShowDetail(false)}
     >
-      <Descriptions bordered size='small' column={1} labelStyle={{ minWidth: 150 }}>
-        <Descriptions.Item label='Preset Name'>
-          {presetData && presetData.presetName}
+      <Descriptions
+        bordered
+        size="small"
+        column={1}
+        labelStyle={{ minWidth: 150 }}
+      >
+        <Descriptions.Item label="Preset Name">
+          {presetData?.presetName}
         </Descriptions.Item>
-        <Descriptions.Item label='Preset Mode'>
-          {presetData && presetData.fullSizeMode ? 'Full size pixels' : 'Default pixels'}
+        <Descriptions.Item label="Pixel Scheme">
+          {presetData?.pixelScheme?.name || "-"}
         </Descriptions.Item>
-        <Descriptions.Item label='Pixel Numbers' contentStyle={{ position: 'relative' }}>
-          {presetData && presetData.pixelNumbers.join(', ')}
+        <Descriptions.Item
+          label="Pixels"
+          contentStyle={{ position: "relative" }}
+        >
+          {presetData?.pixelNumbers?.map((item) => item.pixel)?.join(", ")}
           {/* <div style={{ paddingRight: 20 }}>
           </div>
           <Button type='link' style={{ position: 'absolute', top: 0, right: 0, }}>
             <CopyOutlined style={{ fontSize: 16 }} />
           </Button> */}
         </Descriptions.Item>
-        <Descriptions.Item label='Preset Length'>
-          {presetData && presetData.presetLength}
+        <Descriptions.Item
+          label="Numbers"
+          contentStyle={{ position: "relative" }}
+        >
+          {presetData?.pixelNumbers
+            ?.filter((item) => item.number)
+            ?.map((item) => item.number)
+            ?.join(", ") || "-"}
+          {/* <div style={{ paddingRight: 20 }}>
+          </div>
+          <Button type='link' style={{ position: 'absolute', top: 0, right: 0, }}>
+            <CopyOutlined style={{ fontSize: 16 }} />
+          </Button> */}
+        </Descriptions.Item>
+        <Descriptions.Item label="Preset Length">
+          {presetData?.presetLength}
         </Descriptions.Item>
       </Descriptions>
       <Card
         style={{ marginTop: 20 }}
         bodyStyle={{ padding: 0 }}
-        extra={(
+        extra={
           <>
             <Space>
               <PixelSetting
-                settings={pixelSettings}
-                activeSetting={checkedList}
-                onChangeSetting={e => setCheckedList(e)}
-                position='bottomRight'
+                position="bottomRight"
                 showModal={showSetting}
-                onShowModal={() => setShowSetting(state => !state)}
+                thumbnailMode
+                targetPreset={presetData}
+                onShowModal={() => setShowSetting((state) => !state)}
               >
                 <Button
-                  style={{ borderColor: 'grey', color: 'grey' }}
+                  style={{ borderColor: "grey", color: "grey" }}
                   icon={<SettingOutlined />}
                 >
                   Pixel setting
                 </Button>
               </PixelSetting>
               <Dropdown
-                trigger={['click']}
-                overlay={(
-                  <Menu>
-                    <Menu.SubMenu title='JPEG'>
-                      {imageSizes.map((size, i) => (
-                        <Menu.Item
-                          key={i}
-                          disabled={downloading}
-                          onClick={() => handleDownloadPixel('jpeg', size)}
-                        >
-                          {size}
-                        </Menu.Item>
-                      ))}
-                    </Menu.SubMenu>
-                    <Menu.SubMenu title='PNG'>
-                      {imageSizes.map((size, i) => (
-                        <Menu.Item
-                          key={i}
-                          disabled={downloading}
-                          onClick={() => handleDownloadPixel('png', size)}
-                        >
-                          {size}
-                        </Menu.Item>
-                      ))}
-                    </Menu.SubMenu>
-                  </Menu>
-                )}
+                trigger={["click"]}
+                menu={{
+                  items: [
+                    {
+                      label: "JPEG",
+                      children: imageSizes.map((item) => ({
+                        key: `JPEG-${item}`,
+                        label: item,
+                        disabled: downloading,
+                        onClick: () => handleDownloadPixel("jpeg", item),
+                      })),
+                    },
+                    {
+                      label: "PNG",
+                      children: imageSizes.map((item) => ({
+                        key: `PNG-${item}`,
+                        label: item,
+                        disabled: downloading,
+                        onClick: () => handleDownloadPixel("png", item),
+                      })),
+                    },
+                  ],
+                }}
               >
                 <Button
-                  type='default'
+                  type="default"
                   style={{
-                    color: downloading ? 'grey' : appColors.green,
-                    borderColor: appColors.green
+                    color: downloading ? "grey" : appColors.green,
+                    borderColor: appColors.green,
                   }}
-                  icon={downloading ? <LoadingOutlined /> : <DownloadOutlined />}
+                  icon={
+                    downloading ? <LoadingOutlined /> : <DownloadOutlined />
+                  }
                   disabled={downloading}
                 >
                   Download as
-              </Button>
+                </Button>
               </Dropdown>
             </Space>
           </>
-        )}
+        }
       >
-        <div style={{ overflow: 'hidden' }}>
+        <div style={{ overflow: "hidden" }}>
           <Pixels
             ref={pixelRef}
-            fullSize={presetData && presetData.fullSizeMode}
-            showNumber={checkedList.includes('show-number')}
-            presetPixels={presetData && presetData.pixelNumbers}
-            showBackgroundColor={checkedList.includes('show-background')}
-            thumbnailMode={!checkedList.includes('show-pixel-origin')}
+            presetPixels={presetData?.pixelNumbers}
+            showNumber={settingState.shownumber}
+            setScheme={settingState.scheme}
+            showBackgroundColor={settingState.background}
+            thumbnailMode
           />
         </div>
-        <div ref={containerRef}>
-
-        </div>
+        <div ref={containerRef}></div>
       </Card>
     </Modal>
-  )
-}
+  );
+};
 
-export default PresetDetail
+export default PresetDetail;
