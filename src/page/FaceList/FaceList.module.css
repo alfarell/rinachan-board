@@ -1,0 +1,33 @@
+.itemTitle {
+  padding: 0;
+  margin: 0;
+  width: min-content;
+  cursor: pointer;
+  font-size: 24px;
+}
+
+.itemTitle:hover {
+  color: var(--pink);
+}
+
+.noPadding {
+  padding: 0;
+  margin: 0;
+}
+
+.textMessage {
+  margin: 0;
+  padding: 0;
+  color: var(--pink);
+  font-weight: bold;
+}
+
+.resultBox {
+  margin-bottom: 5px;
+  padding: 5px;
+  max-height: 50vh;
+  background-color: #f5f5f5;
+  color: rgb(106, 106, 106);
+  border-radius: 3px;
+  overflow: auto;
+}

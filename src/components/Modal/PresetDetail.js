@@ -38,7 +38,7 @@ const PresetDetail = ({ showDetail, onShowDetail, presetData }) => {
 
       const a = document.createElement("a");
       a.style.display = "none";
-      a.href = pixelImage;
+      a.href = pixelImage.image;
       a.download = `${presetData.presetName}.${format}`;
 
       document.body.appendChild(a);

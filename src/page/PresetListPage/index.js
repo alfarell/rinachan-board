@@ -1,4 +1,10 @@
-import React, { useCallback, useContext, useEffect, useState } from "react";
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import {
   Button,
   Card,
@@ -19,7 +25,7 @@ import {
   ImportOutlined,
   MoreOutlined,
 } from "@ant-design/icons";
-import { appColors, exportDataFile } from "../../utils";
+import { appColors, exportDataFile, generateImagePixel } from "../../utils";
 import { PresetList, PreviewExportPreset } from "../../components";
 import { logEvent, trackPage } from "../../services/firebase/analytics";
 
@@ -33,6 +39,8 @@ const PresetListPage = () => {
   const [showExportInfo, setShowExportInfo] = useState(false);
   const [importData, setImportData] = useState({});
   const [loading, setLoading] = useState(false);
+  const pixelRef = useRef();
+  const [showGenerateCode, setShowGenerateCode] = useState(false);
 
   useEffect(() => {
     trackPage("Preset List Page");
@@ -148,6 +156,41 @@ const PresetListPage = () => {
     logEvent("export_preset");
   };
 
+  const handleDownloadAllImages = async () => {
+    const handleDownloadPixel = async (presetData, element, format, size) => {
+      if (!element) return;
+
+      try {
+        const pixelElement = element;
+
+        const pixelImage = await generateImagePixel(pixelElement, {
+          format,
+          size,
+        });
+
+        const a = document.createElement("a");
+        a.style.display = "none";
+        a.href = pixelImage.image;
+        a.download = `rina-board-${presetData.presetName}.${format}`;
+
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+
+        logEvent("download_preset_image", { format, size });
+      } catch (err) {
+        console.log(err);
+      }
+    };
+
+    pixelRef.current?.pixels?.map((item) => {
+      handleDownloadPixel(item.presetData, item.element, "png", 1920);
+
+      setTimeout(1000);
+    });
+    // console.log(pixelRef.current);
+  };
+
   return (
     <div className={styles.container}>
       <Card
@@ -180,6 +223,24 @@ const PresetListPage = () => {
                 >
                   Export Preset
                 </Button>
+                {/* <Button
+                  type="link"
+                  disabled={!savedPresets.length}
+                  style={{ color: savedPresets.length ? appColors.green : "" }}
+                  icon={<ExportOutlined />}
+                  onClick={() => setShowGenerateCode(true)}
+                >
+                  Generate Code
+                </Button>
+                <Button
+                  type="link"
+                  disabled={!savedPresets.length}
+                  style={{ color: savedPresets.length ? appColors.green : "" }}
+                  icon={<ExportOutlined />}
+                  onClick={handleDownloadAllImages}
+                >
+                  Download all images
+                </Button> */}
                 <Button
                   type="link"
                   danger
@@ -221,7 +282,7 @@ const PresetListPage = () => {
           </Row>
         }
       >
-        <PresetList />
+        <PresetList ref={pixelRef} />
       </Card>
 
       <Modal
@@ -242,6 +303,27 @@ const PresetListPage = () => {
             onRemove={setImportData}
           />
         )}
+      </Modal>
+
+      <Modal
+        open={showGenerateCode}
+        onCancel={() => setShowGenerateCode(false)}
+      >
+        <div>
+          {savedPresets?.map((item) => {
+            return (
+              <p>{`const vector<byte> ${item.presetName.replace(
+                new RegExp("-", "g"),
+                "_"
+              )} = {${item.pixelNumbers
+                .map((item) => item.number)
+                .join(", ")}};`}</p>
+            );
+          })}
+          <p>{`const vector<vector<byte>> all_preset = {${savedPresets
+            .map((item) => item.presetName.replace(new RegExp("-", "g"), "_"))
+            .join(", ")}};`}</p>
+        </div>
       </Modal>
     </div>
   );

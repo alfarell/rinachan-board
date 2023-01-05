@@ -1,0 +1,44 @@
+.playerContainer {
+  display: flex !important;
+  flex-direction: column;
+}
+
+.pixelSection {
+  flex: 1;
+  padding: .5rem;
+  box-sizing: border-box;
+}
+
+.controller {
+  flex: 1;
+  padding: .5rem;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.pixelSection,
+.controller {
+  width: 100%;
+}
+
+.pixelContainer {
+  width: 55%;
+  margin: auto;
+}
+
+.audioPlayer {
+  width: 100%;
+}
+
+.presetListContainer {
+  height: 90%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  margin-top: 1rem;
+}
+
+.animationSeekbar {
+  display: flex;
+  margin-top: 1rem;
+  overflow-x: auto;
+}

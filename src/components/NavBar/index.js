@@ -13,10 +13,10 @@ const menu = [
     label: "Preset List",
     path: "/preset-list",
   },
-  {
-    label: "Animation Preset",
-    path: "/animation-preset",
-  },
+  // {
+  //   label: "Animation Preset",
+  //   path: "/animation-preset",
+  // },
 ];
 const NavBar = () => {
   const history = useHistory();
