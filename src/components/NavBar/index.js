@@ -1,38 +1,38 @@
-import { MenuOutlined } from '@ant-design/icons'
-import { Col, Menu, Row } from 'antd'
-import React from 'react'
-import { useHistory } from 'react-router-dom'
-import { appColors } from '../../utils'
-
-const { Item } = Menu
+import { MenuOutlined } from "@ant-design/icons";
+import { Col, Menu, Row } from "antd";
+import React from "react";
+import { useHistory } from "react-router-dom";
+import { appColors } from "../../utils";
 
 const menu = [
   {
-    label: 'Pixels',
-    path: '/',
+    label: "Pixels",
+    path: "/",
   },
   {
-    label: 'Preset List',
-    path: '/preset-list',
+    label: "Preset List",
+    path: "/preset-list",
   },
-  {
-    label: 'Animation Preset',
-    path: '/animation-preset',
-  },
-]
+  // {
+  //   label: "Animation Preset",
+  //   path: "/animation-preset",
+  // },
+];
 const NavBar = () => {
-  const history = useHistory()
+  const history = useHistory();
 
   return (
-    <Row justify='space-between' style={{ height: '100%' }}>
-      <Col style={{ height: '100%' }}>
-        <h3 style={{ fontSize: '1.2em', color: appColors.pink }}>Rina-chan Board {'>///<'}</h3>
+    <Row justify="space-between" style={{ height: "100%" }}>
+      <Col style={{ height: "100%" }}>
+        <h3 style={{ fontSize: "1.2em", color: appColors.pink }}>
+          Rina-chan Board {">///<"}
+        </h3>
       </Col>
       <Col
         style={{
-          display: 'flex',
-          justifyContent: 'flex-end',
-          height: '100%',
+          display: "flex",
+          justifyContent: "flex-end",
+          height: "100%",
         }}
         xs={4}
         sm={4}
@@ -42,32 +42,29 @@ const NavBar = () => {
         xxl={8}
       >
         <Menu
-          mode='horizontal'
+          mode="horizontal"
           style={{
-            border: 'none',
-            width: '100%',
+            border: "none",
+            width: "100%",
             minWidth: 100,
             maxWidth: 400,
-            display: 'flex'
+            display: "flex",
+            userSelect: "none",
           }}
           selectedKeys={[history.location.pathname]}
           overflowedIndicator={<MenuOutlined style={{ margin: 0 }} />}
-        >
-          {menu.map(({ label, path }, i) => {
-            return (
-              <Item
-                key={path}
-                style={{ flex: '1', textAlign: 'center' }}
-                onClick={() => history.push(path)}
-              >
-                {label}
-              </Item>
-            )
+          items={menu.map(({ label, path }, i) => {
+            return {
+              label,
+              key: path,
+              style: { flex: "1", textAlign: "center" },
+              onClick: () => history.push(path),
+            };
           })}
-        </Menu>
+        />
       </Col>
     </Row>
-  )
-}
+  );
+};
 
-export default NavBar
+export default NavBar;

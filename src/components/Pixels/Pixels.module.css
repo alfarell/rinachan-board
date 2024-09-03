@@ -46,12 +46,13 @@
 
 .pixelContainer {
   display: grid;
-  grid-template-columns: repeat(20, 1fr);
+  grid-template-columns: repeat(var(--pixel-column), 1fr);
   width: 100%;
   height: min-content;
 }
 
 .pixel {
+  aspect-ratio: 1/1;
   font-size: 1vw;
   margin: 1px;
   display: flex;
@@ -70,12 +71,12 @@
   user-select: none;
 }
 
-.pixel::before {
+/* .pixel::before {
   content: '';
   padding-bottom: 100%;
   display: inline-block;
   vertical-align: top;
-}
+} */
 
 .activePixel {
   animation: activeScale 0.2s linear;
@@ -84,8 +85,9 @@
   color: #fff;
 }
 
+
 .inactivePixel {
-  background-color: #e9f5ff;
+  background-color: #d5edff;
 }
 
 @keyframes pixelScale {
