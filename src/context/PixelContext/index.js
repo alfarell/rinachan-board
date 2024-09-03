@@ -140,8 +140,8 @@ const PixelProvider = ({ children }) => {
       }
     }
 
-    await uploadPresetImage(imageName, pixelImage);
-    await uploadPresetData(newPreset);
+    // await uploadPresetImage(imageName, pixelImage);
+    // await uploadPresetData(newPreset);
 
     setSavedPresets([...savedPresets, newPreset]);
     return newPreset;
@@ -199,7 +199,7 @@ const PixelProvider = ({ children }) => {
     const encodeName = encodeURIComponent(imageName);
     const baseImageURL =
       "https://firebasestorage.googleapis.com/v0/b/rinachanboard.appspot.com/o/scheme%2F";
-      const baseImageParams =
+    const baseImageParams =
       "?alt=media&token=22309ff2-07f6-4701-bbc8-b97bda999463";
 
     const newScheme = {
@@ -220,7 +220,7 @@ const PixelProvider = ({ children }) => {
 
     setActiveScheme(newScheme);
     settingActions.scheme.off();
-    handleSetScheme([])
+    handleSetScheme([]);
   };
 
   const handleImportScheme = (schemes) => {
@@ -237,8 +237,8 @@ const PixelProvider = ({ children }) => {
 
   const handleDeleteScheme = async (scheme) => {
     setSavedScheme(savedScheme?.filter((item) => item.id !== scheme.id));
-    await deleteSchemeData(scheme.id)
-    await deleteSchemeImage(scheme.schemeImage.name)
+    await deleteSchemeData(scheme.id);
+    await deleteSchemeImage(scheme.schemeImage.name);
   };
 
   return (
